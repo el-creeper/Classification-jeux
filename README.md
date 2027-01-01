@@ -50,7 +50,7 @@ Les croisements de ces 3 cercles forment **7 archétypes de joueurs** :
 
 ```bash
 # Cloner le dépôt
-git clone <url-de-ton-depot>
+git clone https://github.com/el-creeper/Classification-jeux
 cd "Classification jeux"
 
 # Lancer le serveur local
