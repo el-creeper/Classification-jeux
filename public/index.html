@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VennGamer — Trie tes jeux et découvre ta zone (Micro · Meso · Macro)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-micro"></div>
+    <div class="orb orb-meso"></div>
+    <div class="orb orb-macro"></div>
+  </div>
+
+  <!-- En-tête principal -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <circle cx="18" cy="12" r="9.5" fill="rgba(255,77,109,0.42)" stroke="#FF4D6D" stroke-width="1.6"/>
+            <circle cx="12.5" cy="22" r="9.5" fill="rgba(245,158,11,0.42)" stroke="#F59E0B" stroke-width="1.6"/>
+            <circle cx="23.5" cy="22" r="9.5" fill="rgba(56,189,248,0.42)" stroke="#38BDF8" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">VennGamer</span>
+          <span class="brand-sub">Micro · Meso · Macro</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <button class="nav-tab active" data-tab="sort">
+          <span class="nav-icon">❤️</span> Trier mes jeux
+          <span class="nav-counter" id="navRatedCounter">0</span>
+        </button>
+        <button class="nav-tab" data-tab="results">
+          <span class="nav-icon">◎</span> Mes Résultats
+        </button>
+        <button class="nav-tab" data-tab="community">
+          <span class="nav-icon">🗳️</span> Tri Communautaire
+          <span class="nav-pill">Live</span>
+        </button>
+        <button class="nav-tab" data-tab="catalog">
+          <span class="nav-icon">📚</span> Catalogue
+        </button>
+        <button class="nav-tab" data-tab="theory">
+          <span class="nav-icon">💡</span> La Théorie
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-dot" id="serverStatusBadge" title="Statut de la base communautaire">
+          <span class="dot"></span>
+          <span class="status-text">Connexion…</span>
+        </span>
+        <button class="btn btn-primary btn-sm" id="openAddGameBtn">
+          <span>+</span> Proposer un jeu
+        </button>
+        <button class="btn btn-ghost btn-sm" id="openAccountBtn" title="Mon compte, pseudo et réinitialisation">
+          👤 <span id="topbarPseudoLabel">Compte</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== ONGLET 1 : TRIER MES JEUX (CENTRÉ & GRAND) ==================== -->
+    <section class="tab-view active" id="tab-sort">
+      <div class="sort-center-stage">
+        <div class="sort-hero-header">
+          <div class="step-pill">Étape 1 · Note tes jeux sur 5 cœurs</div>
+          <h1>Quels jeux te font <span class="gradient-text">vraiment vibrer</span> ?</h1>
+          <p class="sort-lead">
+            Note les jeux que tu connais de <strong>1 à 5 cœurs</strong> (ou clique sur <strong>Passer</strong>),
+            puis va voir ta zone préférée sur le Diagramme de Venn.
+          </p>
+        </div>
+
+        <!-- Barre de progression & affichage Jeu par jeu / Tous les jeux -->
+        <div class="sort-topbar-controls">
+          <div class="sort-progress-block">
+            <div class="sort-progress-meta">
+              <span id="sortProgressLabel">0 jeu trié</span>
+              <span class="muted-xs" id="sortMilestoneHint">Note au moins 3 à 5 jeux pour un profil précis</span>
+            </div>
+            <div class="progress-track-lg">
+              <div class="progress-fill-lg" id="sortProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="sort-mode-actions">
+            <div class="segmented" role="group" aria-label="Affichage du tri">
+              <button class="seg-btn active" data-sortermode="cards">Jeu par jeu</button>
+              <button class="seg-btn" data-sortermode="list">Tous les jeux</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AFFICHAGE JEU PAR JEU : GRANDE CARTE CENTRALE -->
+        <div id="sorterCardsView" class="focus-sorter-wrap">
+          <div class="hero-sort-card" id="quickSortCard"></div>
+
+          <!-- Contrôles 5 cœurs + Passer + Retour -->
+          <div class="heart-rating-dock" id="heartRatingDock">
+            <div class="heart-caption" id="heartHoverCaption">Note ce jeu de 1 à 5 cœurs (ou passe-le)</div>
+
+            <div class="heart-buttons-row" id="heartButtonsRow">
+              <button class="heart-choice" data-heart="1" title="Raccourci : 1">
+                <span class="heart-icons">❤️</span>
+                <span class="heart-num">1 cœur</span>
+                <span class="heart-desc">Joué mais j'aime pas / basique</span>
+              </button>
+              <button class="heart-choice" data-heart="2" title="Raccourci : 2">
+                <span class="heart-icons">❤️❤️</span>
+                <span class="heart-num">2 cœurs</span>
+                <span class="heart-desc">Sympa mais je relancerais pas</span>
+              </button>
+              <button class="heart-choice" data-heart="3" title="Raccourci : 3">
+                <span class="heart-icons">❤️❤️❤️</span>
+                <span class="heart-num">3 cœurs</span>
+                <span class="heart-desc">Jeu sympa</span>
+              </button>
+              <button class="heart-choice" data-heart="4" title="Raccourci : 4">
+                <span class="heart-icons">❤️❤️❤️❤️</span>
+                <span class="heart-num">4 cœurs</span>
+                <span class="heart-desc">J'y joue souvent</span>
+              </button>
+              <button class="heart-choice heart-choice-max" data-heart="5" title="Raccourci : 5">
+                <span class="heart-icons">❤️❤️❤️❤️❤️</span>
+                <span class="heart-num">5 cœurs</span>
+                <span class="heart-desc">Banger absolu</span>
+              </button>
+            </div>
+
+            <div class="dock-secondary-row">
+              <button class="btn btn-ghost" id="qsUndo" disabled title="Annuler la dernière note (Backspace)">
+                ↩️ Retour
+              </button>
+              <button class="btn btn-secondary btn-pass" id="qsSkip" title="Je ne connais pas / Passer (Espace)">
+                ⏭️ Passer ce jeu
+              </button>
+              <span class="kbd-hint">Touches <code>1</code>–<code>5</code> · <code>Espace</code> passer</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AFFICHAGE TOUS LES JEUX -->
+        <div id="sorterListView" class="panel list-sorter-wrap" hidden>
+          <div class="list-sorter-header">
+            <input type="search" id="sorterSearchInput" class="text-input" placeholder="Rechercher un jeu (ex. Balatro, Rocket League, Échecs…)" />
+            <div class="muted-xs">Clique sur 1 à 5 cœurs pour noter chaque jeu (reclique sur la même note pour effacer).</div>
+          </div>
+          <div class="sorter-list-lg" id="sorterGameList"></div>
+        </div>
+
+        <!-- CTA VERS LES RÉSULTATS -->
+        <div class="results-cta-bar" id="resultsCtaBar">
+          <div class="cta-bar-info">
+            <div class="cta-bar-title" id="ctaBarTitle">Commence par noter quelques jeux ci-dessus</div>
+            <div class="muted-xs" id="ctaBarSub">Tu pourras ensuite voir ta zone préférée sur le Diagramme de Venn.</div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btnGoToResults">
+            🎯 Voir mes résultats →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : MES RÉSULTATS ==================== -->
+    <section class="tab-view" id="tab-results">
+      <div class="results-header-bar">
+        <div>
+          <button class="btn btn-ghost btn-sm" id="btnBackToSort">← Continuer à trier mes jeux</button>
+          <h1 style="margin: 8px 0 4px">Tes résultats sur le <span class="gradient-text">Diagramme de Venn</span></h1>
+          <p class="hero-lead" id="resultsLeadText">
+            Visualisation épurée de tes jeux notés, de ta zone préférée et des jeux faits pour toi.
+          </p>
+        </div>
+
+        <div class="results-header-actions">
+          <button class="btn btn-ghost btn-sm" id="btnCompareShare">🔗 Partager / Comparer</button>
+          <button class="btn btn-ghost btn-sm" id="btnExportPng">📸 Export PNG</button>
+        </div>
+      </div>
+
+      <!-- État vide si aucun jeu noté -->
+      <div class="panel empty-results-card" id="resultsEmptyBanner" hidden>
+        <div class="empty-icon">🧭</div>
+        <h2>Tu n'as pas encore trié de jeux !</h2>
+        <p class="muted">Commence par noter quelques jeux de 1 à 5 cœurs pour révéler ta zone préférée sur le diagramme.</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px">
+          <button class="btn btn-primary" id="btnStartSortingFromEmpty">❤️ Aller trier mes jeux</button>
+        </div>
+      </div>
+
+      <div class="results-workspace" id="resultsWorkspace">
+        <!-- Colonne gauche : Diagramme de Venn épuré -->
+        <div class="panel venn-panel">
+          <div class="venn-toolbar">
+            <div class="segmented" role="group" aria-label="Source de positionnement">
+              <button class="seg-btn active" data-source="video" id="srcVideoBtn">🎬 Vidéo</button>
+              <button class="seg-btn" data-source="community" id="srcCommunityBtn">🌍 Communauté</button>
+            </div>
+
+            <div class="venn-filters">
+              <button class="chip-filter active" data-vfilter="focus">Ma carte (Épurée)</button>
+              <button class="chip-filter" data-vfilter="rated">Mes jeux notés</button>
+              <button class="chip-filter" data-vfilter="all">Tout le catalogue</button>
+              <label class="toggle-inline" title="Afficher les flèches entre la vidéo et le vote communautaire">
+                <input type="checkbox" id="toggleShiftVectors" />
+                <span>Écarts commu</span>
+              </label>
+              <label class="toggle-inline" title="Afficher les noms à côté des points">
+                <input type="checkbox" id="toggleDotLabels" />
+                <span>Noms</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="venn-stage" id="mainVennStage">
+            <svg id="mainVennSvg" viewBox="0 0 740 640" class="venn-svg" role="img" aria-label="Diagramme de Venn interactif Micro Meso Macro"></svg>
+            <div class="venn-tooltip" id="vennTooltip" hidden></div>
+
+            <div class="zone-filter-banner" id="zoneFilterBanner" hidden>
+              <span>Zone sélectionnée : <strong id="zoneFilterName"></strong></span>
+              <button class="btn-link" id="clearZoneFilterBtn">Afficher tout</button>
+            </div>
+          </div>
+
+          <div class="venn-footer">
+            <div class="venn-legend">
+              <span class="legend-item"><span class="swatch swatch-h5"></span> 5/5 Banger</span>
+              <span class="legend-item"><span class="swatch swatch-h4"></span> 4/5 Souvent</span>
+              <span class="legend-item"><span class="swatch swatch-h3"></span> 3/5 Sympa</span>
+              <span class="legend-item"><span class="swatch swatch-reco"></span> ✨ Recommandé</span>
+              <span class="legend-item"><span class="swatch swatch-beacon"></span> ⭐ Ta zone</span>
+            </div>
+            <span class="muted-xs">Clique une zone pour l'isoler · Clique un jeu pour le détail</span>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Archétype, Recommandations & Mes notes -->
+        <div class="side-column">
+          <div class="panel profile-panel" id="profilePanel">
+            <div class="panel-header">
+              <h2>🎯 Ta Zone Préférée</h2>
+              <span class="zone-pill" id="profileZoneBadge">En attente</span>
+            </div>
+
+            <div id="profileActiveState">
+              <div class="archetype-hero">
+                <div class="archetype-badge-lg" id="profileEmoji">👑</div>
+                <div>
+                  <div class="archetype-title" id="profileArchetype">—</div>
+                  <div class="archetype-tagline" id="profileTagline"></div>
+                </div>
+              </div>
+              <p class="archetype-desc" id="profileDesc"></p>
+
+              <div class="pillar-bars">
+                <div class="pillar-bar-row">
+                  <div class="pillar-bar-label">
+                    <span class="dot-micro"></span> <strong>Micro</strong> <span class="muted">Exécution</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill fill-micro" id="barMicro" style="width:0%"></div></div>
+                  <span class="bar-pct" id="pctMicro">0%</span>
+                </div>
+                <div class="pillar-bar-row">
+                  <div class="pillar-bar-label">
+                    <span class="dot-meso"></span> <strong>Meso</strong> <span class="muted">Psychologie</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill fill-meso" id="barMeso" style="width:0%"></div></div>
+                  <span class="bar-pct" id="pctMeso">0%</span>
+                </div>
+                <div class="pillar-bar-row">
+                  <div class="pillar-bar-label">
+                    <span class="dot-macro"></span> <strong>Macro</strong> <span class="muted">Stratégie</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill fill-macro" id="barMacro" style="width:0%"></div></div>
+                  <span class="bar-pct" id="pctMacro">0%</span>
+                </div>
+              </div>
+
+              <div id="friendCompareStrip" class="friend-strip" hidden>
+                <div class="friend-strip-info">
+                  <span>👥 Avec <strong id="friendPseudo"></strong> (<span id="friendZone"></span>)</span>
+                  <span class="affinity-badge" id="friendCompat"></span>
+                </div>
+                <button class="btn-link" id="clearFriendBtn">Retirer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>✨ Jeux faits pour ta zone</h2>
+              <span class="muted-xs">Proches de ton barycentre</span>
+            </div>
+            <div class="reco-list" id="recoList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>❤️ Mes jeux notés (<span id="ratedSummaryCount">0</span>)</h2>
+              <button class="btn-link" id="btnEditMoreGames">Modifier / Ajouter</button>
+            </div>
+            <div class="rated-summary-list" id="ratedSummaryList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : TRI COMMUNAUTAIRE ==================== -->
+    <section class="tab-view" id="tab-community">
+      <div class="hero-strip">
+        <div>
+          <h1>Tri <span class="gradient-text">Communautaire</span> — Où placer ce jeu ?</h1>
+          <p class="hero-lead">
+            Glisse le pion d'un jeu <strong>directement sur le Diagramme de Venn</strong> ou réponds aux 3 questions du
+            <strong>Test de la Triche</strong>. 100 % des votes affichés ici sont de vrais votes utilisateurs.
+          </p>
+        </div>
+        <div class="hero-quick-stats">
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="commTotalVotes">0</span>
+            <span class="mini-stat-lbl">Votes réels</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="commTotalGames">0</span>
+            <span class="mini-stat-lbl">Jeux en base</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="commAddedGames">0</span>
+            <span class="mini-stat-lbl">Ajouts commu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="community-workspace">
+        <div class="panel vote-studio">
+          <div class="vote-studio-top">
+            <div class="vote-game-picker">
+              <label for="voteGameSelect" class="field-label">Jeu à classer</label>
+              <div class="picker-row">
+                <select id="voteGameSelect" class="select-input"></select>
+                <button class="btn btn-secondary btn-sm" id="btnNextVoteGame" title="Passer à un jeu aléatoire">
+                  🎲 Suivant
+                </button>
+              </div>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="toggleScatterCloud" checked />
+              <span>Nuage des votes</span>
+            </label>
+          </div>
+
+          <div class="vote-game-banner" id="voteGameBanner"></div>
+
+          <div class="vote-grid">
+            <div class="vote-venn-wrap">
+              <div class="drag-hint">🖱️ Clique ou glisse le pion du jeu dans sa zone</div>
+              <svg id="voteVennSvg" viewBox="0 0 740 640" class="venn-svg venn-svg-vote"></svg>
+              <div class="vote-legend-row">
+                <span class="legend-item"><span class="swatch swatch-drag"></span> Ton vote</span>
+                <span class="legend-item"><span class="swatch swatch-comm"></span> Moyenne commu</span>
+                <span class="legend-item"><span class="swatch swatch-video"></span> Vidéo</span>
+                <span class="legend-item"><span class="swatch swatch-dot"></span> Votes commu</span>
+              </div>
+            </div>
+
+            <form class="vote-form" id="communityVoteForm">
+              <div class="vote-preview-zone">
+                <span>Ta zone choisie :</span>
+                <span class="zone-pill" id="voteZonePreview">Centre</span>
+              </div>
+
+              <div class="slider-group slider-micro">
+                <div class="slider-head">
+                  <label for="voteMicro"><strong>Micro</strong> — Un <em>aimbot / macro</em> casserait le jeu ?</label>
+                  <span class="slider-val" id="voteMicroVal">50</span>
+                </div>
+                <input type="range" id="voteMicro" min="0" max="100" value="50" />
+              </div>
+
+              <div class="slider-group slider-meso">
+                <div class="slider-head">
+                  <label for="voteMeso"><strong>Meso</strong> — Un <em>wallhack / rayons X</em> casserait le jeu ?</label>
+                  <span class="slider-val" id="voteMesoVal">50</span>
+                </div>
+                <input type="range" id="voteMeso" min="0" max="100" value="50" />
+              </div>
+
+              <div class="slider-group slider-macro">
+                <div class="slider-head">
+                  <label for="voteMacro"><strong>Macro</strong> — Un <em>moteur IA / coach</em> casserait le jeu ?</label>
+                  <span class="slider-val" id="voteMacroVal">50</span>
+                </div>
+                <input type="range" id="voteMacro" min="0" max="100" value="50" />
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label for="votePseudo" class="field-label">Ton pseudo</label>
+                  <input type="text" id="votePseudo" class="text-input" placeholder="Ex. Alex" maxlength="32" />
+                </div>
+                <div>
+                  <label for="voteComment" class="field-label">Justification (optionnel)</label>
+                  <input type="text" id="voteComment" class="text-input" placeholder="Ex. À haut rang la macro domine…" maxlength="240" />
+                </div>
+              </div>
+
+              <div class="vote-submit-row">
+                <button type="submit" class="btn btn-primary" id="btnSubmitVote">
+                  ✅ Enregistrer mon vote communautaire
+                </button>
+                <span class="vote-feedback" id="voteFeedback"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="side-column">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>🔥 Jeux les plus débattus</h2>
+              <span class="muted-xs">Forte dispersion des votes</span>
+            </div>
+            <div class="debate-list" id="debatedGamesList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>🧭 Déplacés par la communauté</h2>
+              <span class="muted-xs">Écart vs référence vidéo</span>
+            </div>
+            <div class="debate-list" id="shiftedGamesList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>💬 Fil communautaire récent</h2>
+            </div>
+            <div class="activity-feed" id="communityActivityFeed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 4 : CATALOGUE ==================== -->
+    <section class="tab-view" id="tab-catalog">
+      <div class="hero-strip">
+        <div>
+          <h1>Catalogue des jeux <span class="gradient-text">classifiés</span></h1>
+          <p class="hero-lead">
+            Exemples de la vidéo originale et jeux ajoutés par la communauté. Note-les de 1 à 5 cœurs ou vote leur position.
+          </p>
+        </div>
+        <button class="btn btn-primary" id="catalogAddGameBtn">+ Proposer un nouveau jeu</button>
+      </div>
+
+      <div class="panel catalog-controls">
+        <div class="catalog-search-row">
+          <input type="search" id="catalogSearch" class="text-input" placeholder="Rechercher un jeu ou un genre…" />
+          <select id="catalogOriginFilter" class="select-input">
+            <option value="all">Toutes origines</option>
+            <option value="video">Exemples de la vidéo</option>
+            <option value="community">Ajouts communautaires</option>
+            <option value="liked">Mes favoris (4–5 cœurs)</option>
+          </select>
+          <select id="catalogSort" class="select-input">
+            <option value="affinity">Trier : Affinité avec moi</option>
+            <option value="controversy">Trier : Plus débattus 🔥</option>
+            <option value="votes">Trier : Plus votés</option>
+            <option value="name">Trier : Nom (A–Z)</option>
+            <option value="micro">Trier : Plus Micro ⚡</option>
+            <option value="meso">Trier : Plus Meso 🎭</option>
+            <option value="macro">Trier : Plus Macro 🧠</option>
+          </select>
+        </div>
+        <div class="zone-pills-bar" id="catalogZonePills"></div>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- ==================== ONGLET 5 : LA THÉORIE ==================== -->
+    <section class="tab-view" id="tab-theory">
+      <div class="hero-strip">
+        <div>
+          <h1>La méthode derrière le <span class="gradient-text">Diagramme de Venn</span></h1>
+          <p class="hero-lead">
+            Basé sur la vidéo <a href="https://youtu.be/EtI5DT7twd8" target="_blank" rel="noopener noreferrer" class="ext-link">« What Kind of Gamer Are You, Really? » (Cam_IX)</a>
+            et le cadre Micro / Meso / Macro de Surnex.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel theory-intro">
+        <h2>Pourquoi les genres classiques (FPS, RPG, Course…) ne suffisent pas ?</h2>
+        <p>
+          Deux jeux du même « genre » peuvent solliciter des zones totalement différentes du cerveau :
+          <em>Trackmania</em> et <em>Mario Kart</em> sont tous deux des jeux de course, mais le premier récompense la précision mécanique pure (<strong>Micro</strong>)
+          tandis que le second repose sur le chaos, les pièges et la lecture des adversaires (<strong>Meso</strong>).
+          À l'inverse, aimer <em>osu!</em> et <em>Trackmania</em> s'explique immédiatement : ils partagent le même cœur cognitif !
+        </p>
+        <div class="cheat-callout">
+          <span class="cheat-callout-icon">🕵️‍♂️</span>
+          <div>
+            <strong>L'astuce du « Test de la Triche » :</strong>
+            Pour savoir dans quelle zone tombe un jeu, pose-toi une question simple :
+            <em>« Quelle forme de triche casserait complètement ce jeu et le rendrait trivialement gagnable ? »</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillars-grid" id="theoryPillarsGrid"></div>
+
+      <div class="panel theory-archetypes">
+        <h2>Les 7 combinaisons alchimiques (Archétypes de joueurs)</h2>
+        <p class="muted">Clique sur n'importe quel archétype pour explorer ses jeux sur le diagramme.</p>
+        <div class="archetypes-grid" id="theoryArchetypesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL DÉTAIL D'UN JEU ==================== -->
+  <div class="modal-backdrop" id="gameDetailModal" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" data-close-modal="gameDetailModal" aria-label="Fermer">✕</button>
+      <div id="gameDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PROPOSER UN JEU (AVEC AUTOCOMPLÉTION + IMAGES) ==================== -->
+  <div class="modal-backdrop" id="addGameModal" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="addGameTitle">
+      <button class="modal-close" data-close-modal="addGameModal" aria-label="Fermer">✕</button>
+      <h2 id="addGameTitle">➕ Proposer un jeu à la communauté</h2>
+      <p class="muted">Recherche un jeu vidéo (Steam / Wikipédia) ou un jeu de société (BoardGameDB / Wikipédia) pour récupérer automatiquement son nom et sa pochette.</p>
+
+      <!-- Barre d'autocomplétion externe -->
+      <div class="autocomplete-box">
+        <div class="autocomplete-head">
+          <label for="extGameSearchInput" class="field-label" style="margin:0">🔍 Recherche rapide (Jeux vidéo & Jeux de société)</label>
+          <div class="segmented segmented-xs" role="group" aria-label="Type de jeu">
+            <button type="button" class="seg-btn active" data-searchkind="all">Tout</button>
+            <button type="button" class="seg-btn" data-searchkind="video">🎮 Vidéo</button>
+            <button type="button" class="seg-btn" data-searchkind="board">🎲 Société</button>
+          </div>
+        </div>
+        <div class="autocomplete-input-wrap">
+          <input type="search" id="extGameSearchInput" class="text-input" autocomplete="off" placeholder="Tape un titre : Elden Ring, Catan, Azul, Hollow Knight, Skyjo…" />
+          <span class="search-spinner" id="extSearchSpinner" hidden>Recherche…</span>
+        </div>
+        <div class="autocomplete-dropdown" id="extSearchResults" hidden></div>
+      </div>
+
+      <form id="addGameForm" class="stack-form">
+        <!-- Aperçu image sélectionnée -->
+        <div class="cover-preview-strip" id="newGameCoverPreview" hidden>
+          <img id="newGameCoverImg" src="" alt="Aperçu pochette" />
+          <div style="flex:1; min-width:0">
+            <div class="muted-xs">Image sélectionnée automatiquement</div>
+            <div id="newGameCoverSource" style="font-size:0.82rem; font-weight:600"></div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearCover">Retirer</button>
+        </div>
+
+        <div class="form-row-3">
+          <div class="col-span-2">
+            <label for="newGameName" class="field-label">Nom du jeu *</label>
+            <input type="text" id="newGameName" class="text-input" required maxlength="80" placeholder="Ex. Minecraft, Catan, Baldur's Gate 3…" />
+          </div>
+          <div>
+            <label for="newGameIcon" class="field-label">Emoji (secours)</label>
+            <input type="text" id="newGameIcon" class="text-input" value="🎮" maxlength="6" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="newGameGenre" class="field-label">Genre / Type</label>
+            <input type="text" id="newGameGenre" class="text-input" placeholder="Ex. Jeu de société, RPG, Survie…" maxlength="48" />
+          </div>
+          <div>
+            <label for="newGameImageUrl" class="field-label">URL de l'image (auto ou perso)</label>
+            <input type="url" id="newGameImageUrl" class="text-input" placeholder="https://…" maxlength="400" />
+          </div>
+        </div>
+
+        <div class="vote-preview-zone">
+          <span>Zone initiale calculée :</span>
+          <span class="zone-pill" id="newGameZonePreview">Centre</span>
+        </div>
+
+        <div class="slider-group slider-micro">
+          <div class="slider-head">
+            <label for="newGameMicro"><strong>Micro</strong> (Exécution / Aimbot)</label>
+            <span class="slider-val" id="newGameMicroVal">60</span>
+          </div>
+          <input type="range" id="newGameMicro" min="0" max="100" value="60" />
+        </div>
+
+        <div class="slider-group slider-meso">
+          <div class="slider-head">
+            <label for="newGameMeso"><strong>Meso</strong> (Psychologie / Wallhack)</label>
+            <span class="slider-val" id="newGameMesoVal">50</span>
+          </div>
+          <input type="range" id="newGameMeso" min="0" max="100" value="50" />
+        </div>
+
+        <div class="slider-group slider-macro">
+          <div class="slider-head">
+            <label for="newGameMacro"><strong>Macro</strong> (Stratégie / Moteur IA)</label>
+            <span class="slider-val" id="newGameMacroVal">60</span>
+          </div>
+          <input type="range" id="newGameMacro" min="0" max="100" value="60" />
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label for="newGameCheat" class="field-label">Test de la triche</label>
+            <input type="text" id="newGameCheat" class="text-input" maxlength="240" placeholder="Quelle triche casse ce jeu ?" />
+          </div>
+          <div>
+            <label for="newGameAuthor" class="field-label">Ton pseudo</label>
+            <input type="text" id="newGameAuthor" class="text-input" placeholder="Anonyme" maxlength="32" />
+          </div>
+        </div>
+
+        <div>
+          <label for="newGameSummary" class="field-label">Résumé rapide (optionnel)</label>
+          <input type="text" id="newGameSummary" class="text-input" maxlength="240" placeholder="En une phrase, qu'est-ce qui stimule le cerveau dans ce jeu ?" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="addGameModal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Ajouter et publier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL MON COMPTE (PSEUDO + STATS + RESET CACHÉ) ==================== -->
+  <div class="modal-backdrop" id="accountModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <button class="modal-close" data-close-modal="accountModal" aria-label="Fermer">✕</button>
+      <h2 id="accountTitle">👤 Mon Compte</h2>
+      <p class="muted">Personnalise ton pseudo local pour tes votes communautaires et le partage de profil.</p>
+
+      <div class="stack-form">
+        <div>
+          <label for="accountPseudoInput" class="field-label">Mon pseudo</label>
+          <div class="picker-row">
+            <input type="text" id="accountPseudoInput" class="text-input" placeholder="Ex. Elliott" maxlength="32" />
+            <button type="button" class="btn btn-secondary" id="btnSaveAccountPseudo">Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="account-stats-grid">
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="accRatedCount">0</span>
+            <span class="mini-stat-lbl">Jeux notés</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="accBangersCount">0</span>
+            <span class="mini-stat-lbl">Bangers (5/5)</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="accZoneText">—</span>
+            <span class="mini-stat-lbl">Zone actuelle</span>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="danger-zone">
+          <div>
+            <strong>Réinitialiser mon tri personnel</strong>
+            <div class="muted-xs">Efface toutes tes notes (1 à 5 cœurs) stockées dans ce navigateur. Les votes communautaires ne sont pas affectés.</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btnAccountReset">
+            ↺ Réinitialiser mes notes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PARTAGER / COMPARER ==================== -->
+  <div class="modal-backdrop" id="shareModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <button class="modal-close" data-close-modal="shareModal" aria-label="Fermer">✕</button>
+      <h2 id="shareTitle">🔗 Partager ou comparer un profil</h2>
+
+      <div class="share-section">
+        <h3>1. Générer mon code de profil</h3>
+        <p class="muted">Sauvegarde ton barycentre pour le partager avec un ami et comparer vos zones préférées.</p>
+        <div class="form-row-2">
+          <input type="text" id="sharePseudoInput" class="text-input" placeholder="Ton pseudo (ex. Elliott)" maxlength="32" />
+          <button class="btn btn-primary" id="btnGenerateShareCode">Générer un code</button>
+        </div>
+        <div class="share-result" id="shareCodeResult" hidden>
+          <span>Ton code :</span>
+          <code id="generatedCodeText"></code>
+          <button class="btn btn-ghost btn-sm" id="btnCopyShareCode">Copier</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="share-section">
+        <h3>2. Comparer avec un ami</h3>
+        <p class="muted">Entre le code d'un ami pour afficher sa zone préférée en surimpression sur ton diagramme.</p>
+        <div class="form-row-2">
+          <input type="text" id="loadFriendCodeInput" class="text-input" placeholder="Code à 6 caractères (ex. A7K9P2)" maxlength="10" />
+          <button class="btn btn-secondary" id="btnLoadFriendCode">Superposer sur le Venn</button>
+        </div>
+        <div class="muted-xs" id="friendCodeFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="games-data.js"></script>
+  <script src="venn-math.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
